@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+.vscode/
+.idea/
+
+# Generated video outputs & scratch
+output/
+frames/
+qc_report/
+ref_inspection/
+assets/raw/
+assets/clean/
+video_*/
+*.log
+check-report.json
+sfx-cues.json
+mixed_audio.wav
+final.mp4
+contact.png
+inspect_contact.png
+*.tmp
+*.bak
+*.zip
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem

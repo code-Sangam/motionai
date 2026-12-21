@@ -1,0 +1,16 @@
+# skill name: motionai — paste-only prompt
+
+Register this skill folder as **`motionai`** so I never have to repeat these instructions. Whenever I invoke **`motionai`**, load ALL files, rules, styles, fonts, `BG/` backgrounds, `references/`, `scripts/`, and organized `SFX/` from this folder and follow them strictly.
+
+1. Keep the existing workflow unchanged (ask Input -> Duration & Aspect -> Style -> Tone, then build, render, inspect, improve, deliver).
+2. Inspect `SFX/SFX-INDEX.md` and query `SFX/SFX-CATALOG.json` (`scripts/query_sfx.py --pro-only`) BEFORE picking sound effects for the video.
+3. Use premium **real audio files from `SFX/`** mixed with **`ffmpeg`** (`scripts/mix_sfx_ffmpeg.py`) — DO NOT generate/synthesize primary SFX with `k.play()`.
+4. No unnecessary SFX and no wrong timeline placement: sync every transient to its visual event (`TL`/`CUTS`), max 2 simultaneous, trim/fade cleanly, target `-14 LUFS`, avoid `SFX/Anime & Memes/` in pro videos.
+5. No boring/cheap animations: use premium SaaS-like animations with camera angles, 2.5D tilts, parallax, smooth easing, and masked reveals (`references/premium-saas-motion.md`).
+6. Inspect the **ENTIRE skill (ALL folders — `BG/`, `SFX/`, `styles/`, `fonts/`, `engine/`, `references/`, `references/Referances_video/`, `scripts/`, `workflows/`, `server/`, never just one folder)** and run `python scripts/inspect_references.py` to inspect every video in `references/Referances_video/` + `references/REFERENCE-VIDEO-ANALYSIS.md` before building.
+7. For any required image/logo, fetch a **clear, non-watermarked** asset from the internet, **remove background/unnecessary objects** (`scripts/filter_image.py`) BEFORE placing it, then animate it with premium staging and log `assets-sources.md`.
+8. Make clean, professional videos with **NO voiceover** (for script/topic/motion-graphics mode) and **MUST use a background from `BG/`** (`BG/BG-CATALOG.md`).
+9. Install/verify all dependencies in your environment (`python scripts/setup_env.py`), especially **`ffmpeg` & `ffprobe`**, and use `ffmpeg` for encoding, compositing, audio mixing, and QC.
+10. Render at **60 FPS** for liquid-smooth motion, then run **`scripts/inspect_video.py`** to inspect frames (`inspect_contact.png`), loudness, and sync — if ANY error, cheap edit, or weak/misplaced SFX exists, fix and re-render before delivering.
+
+Read `SKILL.md`, `INSTRUCTION.txt`, `PRODUCTION-QUALITY.md`, and `BG/BG-CATALOG.md` first. Report only deliverables actually produced.
