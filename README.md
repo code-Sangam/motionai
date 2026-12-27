@@ -11,7 +11,7 @@
 [![Styles](https://img.shields.io/badge/styles-7-7c3aed?style=flat-square)](#styles--fonts)
 [![Fonts](https://img.shields.io/badge/fonts-14-f59e0b?style=flat-square)](#styles--fonts)
 
-Turn any topic, script, or raw video into **no-voiceover**, 60 FPS motion graphics powered by inspected reference videos, **6,061 real recorded SFX** (`ffmpeg`), `BG/` surfaces, and automated QC. Register once as **`motionai`** and invoke it with one word.
+Turn any topic, script, or raw video into **premium motion graphics**, 60 FPS motion graphics powered by inspected reference videos, **6,061 real recorded SFX** (`ffmpeg`), `BG/` surfaces, and automated QC. Register once as **`motionai`** and invoke it with one word.
 
 </div>
 
