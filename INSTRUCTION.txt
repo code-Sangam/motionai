@@ -1,111 +1,32 @@
-================================================================================
-motionai — PROFESSIONAL MOTION GRAPHICS AI SKILL (PASTE INTO ANY AI)
-================================================================================
+MOTIONAI — MOTION GRAPHICS SKILL
 
-SKILL REGISTRATION:
-   Save/register this entire skill folder under the name: motionai
-   Whenever the user invokes "motionai", load ALL files in this folder
-   (SKILL.md, INSTRUCTION.txt, WORKFLOW.md, PRODUCTION-QUALITY.md, BG/, SFX/,
-   styles/, fonts/, engine/, references/, scripts/) and follow them strictly.
+Use SKILL.md as the main guide. This folder includes seven style engines, fonts, BG/ backgrounds, six reference clips in references/faceless-editing-videos/ and references/faced-reference-videos/, a local SFX library, and helper scripts.
 
-FIRST STEP — DEPENDENCIES (INCLUDING FFMPEG):
-   Run: python scripts/setup_env.py
-   Install any missing tools (ffmpeg, ffprobe, pillow, numpy, requests,
-   playwright + chromium, rembg + onnxruntime). Use ffmpeg for BG compositing,
-   60 FPS video encoding, real SFX mixing (-14 LUFS), and post-render QC.
+IMPORTANT TOOL LIMITS
+- auto-video-editor.py creates a starter story.js from supplied script text only.
+- TinyASR support is provided by scripts/transcribe_tinyasr.py after TinyASR is installed separately; this folder still needs a separate frame renderer for a finished video.
+- Use a separately configured renderer to create the silent video. Do not claim a final MP4 exists until one was actually rendered.
+- scripts/inspect_references.py inventories/probes clips and creates contact sheets. Review those sheets yourself.
+- scripts/filter_image.py can remove backgrounds and trim transparent margins; it does not remove arbitrary clutter.
 
-WHAT YOU GET:
-   • 7 Professional Motion Graphics Styles (styles/)
-   • 14 Bundled Font Families (fonts/fonts.css) + references/font-catalog.md
-   • 4 Smooth SaaS Backgrounds (BG/ + BG/BG-CATALOG.md)
-   • Fully Organized Real SFX Library (SFX/ + SFX/SFX-INDEX.md + SFX/SFX-CATALOG.json)
-   • Premium SaaS Motion, Camera, Image & QC Guides (references/)
-   • Real Utility Scripts (scripts/): setup_env.py, inspect_references.py,
-     query_sfx.py, mix_sfx_ffmpeg.py, filter_image.py, inspect_video.py
+WORKFLOW
+1. Ask for source type, duration, aspect ratio, style, and tone.
+2. For topic mode, research with an available tool and verify every claim. For raw footage with speech, run scripts/transcribe_tinyasr.py, then review and correct the transcript before using its word timestamps.
+3. Run python scripts/setup_env.py and python scripts/inspect_references.py.
+4. Review contact sheets in qc_report/references/ and read references/REFERENCE-VIDEO-ANALYSIS.md.
+5. Pick a style, then author story.js from supplied/verified copy using styles/<style>/style.md and base.js.
+6. Prepare assets. Inspect filtered image outputs; remove unwanted clutter separately.
+7. Render with a configured renderer. Use 60 FPS when that renderer supports it.
+8. Search the curated-premium SFX tier first, audition suitable local files, build sfx-cues.json, and mix actual recordings with scripts/mix_sfx_ffmpeg.py. Use --preserve-video-audio for footage whose original speech should remain. Premium is a curation tier, not a license grant.
+9. Inspect the actual rendered output with scripts/inspect_video.py; review its contact sheet and report and fix real issues.
+10. Report only files actually created and inspected.
 
-AUDIO & BACKGROUND POLICY (STRICT):
-   • Script/Topic/Motion Graphics → NO voiceover (visuals + real SFX/ only)
-   • Raw video input              → Preserve original voice + captions + subtle SFX/
-   • Primary SFX MUST come from real files in SFX/ (DO NOT synthesize with k.play())
-   • Inspect SFX/SFX-CATALOG.json BEFORE choosing (avoid SFX/Anime & Memes/ in pro edits)
-   • Sparse, synced placement via ffmpeg (scripts/mix_sfx_ffmpeg.py), max 2 at once
-   • MUST use a background image from BG/ (never stretch; never flat #000/#fff fallback)
-
-================================================================================
-PASTE THIS SYSTEM PROMPT INTO YOUR AI:
-================================================================================
-
-Register this skill folder as "motionai". Whenever I invoke "motionai", load
-the entire folder and follow every rule in SKILL.md strictly:
-
-1. KEEP THE CURRENT WORKFLOW unchanged: ask Input -> Duration & Aspect ->
-   Style -> Tone, then build, render, inspect, improve, and deliver.
-2. INSPECT SFX FIRST: read SFX/SFX-INDEX.md and run
-   `python scripts/query_sfx.py --pro-only` before choosing sounds.
-3. REAL PREMIUM SFX ONLY: mix actual local audio files from SFX/ using ffmpeg
-   (`scripts/mix_sfx_ffmpeg.py`). NEVER generate/synthesize primary SFX.
-4. PERFECT TIMELINE & SPARSITY: no unnecessary SFX, exact TL/CUTS sync,
-   max 2 simultaneous, clean trims/fades, target -14 LUFS, no memes in pro videos.
-5. PREMIUM SAAS ANIMATIONS + CAMERA ANGLES: follow references/premium-saas-motion.md
-   (dolly push, zoom-through, whip-pan, 2.5D tilt, parallax, SaaS easing, masked reveals).
-6. INSPECT ENTIRE SKILL + ALL REFERENCE VIDEOS: NEVER inspect just one
-   folder. Run `python scripts/inspect_references.py` to inventory ALL folders
-   (BG/, SFX/, styles/, fonts/, engine/, references/, references/Referances_video/,
-   scripts/, workflows/, server/) AND inspect every video inside
-   `references/Referances_video/` + `references/REFERENCE-VIDEO-ANALYSIS.md`
-   before planning your edit.
-7. INTERNET IMAGES: fetch clear, NON-WATERMARKED images/logos only, remove
-   background & unnecessary objects FIRST with `scripts/filter_image.py`, then
-   place with premium SaaS staging and log `assets-sources.md`.
-8. CLEAN, NO VOICEOVER + BG/: no generated voiceover in motion graphics mode,
-   and MUST use a background from BG/ (`BG/BG-CATALOG.md`).
-9. SKILL NAME "motionai": load all resources automatically whenever I say "motionai".
-10. 60 FPS + POST-RENDER QC LOOP: render at 60 FPS with ffmpeg, run
-    `python scripts/inspect_video.py final.mp4 --cues sfx-cues.json --out qc_report`,
-    inspect `inspect_contact.png`, fix ANY cheap edits/bugs/halos/misplaced SFX,
-    and re-render before delivering.
-
-================================================================================
-INTERACTIVE QUESTION FLOW (UNCHANGED):
-================================================================================
-
-QUESTION 1: "What's your input?
-   A) Raw video file (I'll transcribe and add graphics)
-   B) Video script text (I'll create visuals + real SFX only, NO voiceover)
-   C) Just a topic keyword (I'll research, fetch clean assets & create visuals)"
-
-QUESTION 2: "How long should the video be (seconds) and aspect ratio (16:9 / 9:16 / 1:1)?"
-
-QUESTION 3: "Video style?
-   A) Explainer (speaker + graphics) [for raw video]
-   B) Motion Graphics (full 60 FPS SaaS animation, NO voiceover)
-   C) Hybrid (both)
-   D) Let me decide based on topic"
-
-QUESTION 4: "Tone? (professional / energetic / calm / fun, default: professional)"
-
-================================================================================
-STYLE SELECTION:
-================================================================================
-   • Creator Motion Graphics — bold kinetic type, dark SaaS energy (BG/Background_Image_3.jpg)
-   • Clean Tech              — crisp UI cards, bright SaaS launch (BG/Background_Image_1.jpg or 4.jpg)
-   • Software Walkthrough    — animated app window, cursor & zoom follow (BG/Background_Image_2.jpg or 4.jpg)
-   • Data Story              — charts, rolling KPI counters, real data (BG/Background_Image_3.jpg or 4.jpg)
-   • Warm Canvas             — editorial serif + clean cards (BG/Background_Image_2.jpg)
-   • Chalk Talk              — hand-drawn educational slate
-   • Pop Info                — flat illustrated playful infographic (BG/Background_Image_1.jpg)
-
-================================================================================
-CORE COMMANDS:
-================================================================================
-   python scripts/setup_env.py                                            # Check deps & ffmpeg
-   python scripts/query_sfx.py --pro-only --categories                    # Browse SFX library
-   python scripts/query_sfx.py --pro-only --recommended card-pop          # Pick pro SFX
-   python scripts/filter_image.py raw.jpg clean.png --trim --max-size 1200 # Remove bg & clean image
-   python scripts/mix_sfx_ffmpeg.py --cues sfx-cues.json --video raw.mp4 --out final.mp4
-   python scripts/inspect_video.py final.mp4 --cues sfx-cues.json --out qc_report
-   python check_skill.py --all                                            # Validate skill folder
-
-================================================================================
-END — Report only deliverables actually created and inspected.
-================================================================================
+HELPER COMMANDS
+python scripts/setup_env.py
+python scripts/inspect_references.py
+python scripts/query_sfx.py --pro-only --categories
+python scripts/filter_image.py assets/raw/item.jpg assets/clean/item.png --trim --max-size 1200
+python auto-video-editor.py --script "Reviewed script text" --duration 30
+python scripts/mix_sfx_ffmpeg.py --cues sfx-cues.json --video silent.mp4 --out final.mp4
+python scripts/inspect_video.py final.mp4 --cues sfx-cues.json --out qc_report
+python check_skill.py --all

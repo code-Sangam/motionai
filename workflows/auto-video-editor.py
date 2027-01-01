@@ -1,14 +1,8 @@
 #!/usr/bin/env python3
 """
-AI Video Editor - Automated Motion Graphics Pipeline
+Legacy story.js scaffold helper. It does not transcribe, research, mix SFX, or render video.
 
-This script automates the entire process of:
-1. Transcription (from raw video)
-2. Script analysis
-3. Style selection
-4. Graphics generation
-5. SFX integration
-6. Final rendering
+This helper creates a starter story.js from supplied text. It does not transcribe, research, mix SFX, or render video.
 
 Usage:
     python auto-video-editor.py <video.mp4> --category explainer
@@ -67,29 +61,9 @@ class VideoEditor:
         return preferred[0]
 
     def transcribe_video(self, video_path):
-        """Transcribe video using Whisper (requires faster-whisper installed)"""
-        print(f"🔤 Transcribing: {video_path}")
-        output_dir = Path(video_path).parent / f"{Path(video_path).stem}_transcript"
-        output_dir.mkdir(exist_ok=True)
-
-        # Try whisper transcription
-        try:
-            cmd = [
-                "python", str(self.skill_dir / "scripts" / "transcribe.py"),
-                str(video_path),
-                "--lang", "auto",
-                "--output", str(output_dir)
-            ]
-            result = subprocess.run(cmd, capture_output=True, text=True)
-            transcript_file = output_dir / "transcript.txt"
-            if transcript_file.exists():
-                with open(transcript_file, 'r') as f:
-                    return f.read()
-        except Exception as e:
-            print(f"⚠️  Whisper not available: {e}")
-
-        # Fallback: return placeholder
-        return "TRANSCRIPTION_PLACEHOLDER"
+        """Transcription is not bundled; require an actual transcript."""
+        print(f"Transcription is not implemented for {video_path}. Supply transcript text.")
+        return ""
 
     def analyze_script(self, script):
         """Analyze script to extract key points and beats"""
@@ -196,21 +170,8 @@ var EDIT = {{
     }}
   }},
 
-  // Sound effects function
-  score(k) {{
-    // Import SFX from style
-    if (typeof scoreSound === 'function') {{
-      scoreSound(k);
-    }} else {{
-      // Basic SFX
-      // Word slams on beat starts
-      BEATS.forEach((beat, i) => {{
-        if (beat.a < {estimated_duration}) {{
-          k.play('slam', beat.a, {{ gain: 0.7, pan: i / BEATS.length * 2 - 1 }});
-        }}
-      }});
-    }}
-  }}
+  // Add local recorded cues later with scripts/mix_sfx_ffmpeg.py.
+  score(k) {{ /* silent scaffold */ }}
 }};
 
 // Export for the renderer
@@ -316,8 +277,11 @@ class InteractiveVideoEditor:
         )
 
     def process_and_render(self, script, category, topic, duration, tone):
-        """Full processing pipeline"""
-        print(f"\n🚀 Processing: {category} - {topic or 'auto-detect'}")
+        """Create a story scaffold from supplied text."""
+        if not script or script == "TRANSCRIPTION_PLACEHOLDER":
+            print("No script text was supplied. This helper cannot research, transcribe, or render video.")
+            return
+        print(f"\n🚀 Creating scaffold: {category} - {topic or 'no topic label'}")
 
         # Step 1: Analyze script
         script_analysis = self.editor.analyze_script(script)
@@ -340,7 +304,7 @@ class InteractiveVideoEditor:
         # Step 5: Show SFX options
         self.show_sfx_options()
 
-        # Step 6: Render summary
+        # Step 6: Report the files this scaffold helper actually creates
         self.render_summary(script_analysis, style, topic, duration)
 
     def check_fonts(self):
@@ -362,25 +326,23 @@ class InteractiveVideoEditor:
     def render_summary(self, script_analysis, style, topic, duration):
         """Render final summary"""
         print("\n" + "="*60)
-        print("✅ RENDERING COMPLETE")
+        print("✅ STORY SCAFFOLD CREATED")
         print("="*60)
         print(f"\nStyle: {style}")
         print(f"Duration: {duration or script_analysis['duration']} seconds")
         print(f"Topic: {topic or 'Auto-detected'}")
         print(f"Beats: {script_analysis['beat_count']}")
-        print(f"Fonts: 12 available (Anton, Inter, Fraunces, etc.)")
-        print(f"SFX: 76 pre-recorded sounds")
+        print("Fonts: see skill.json and fonts/fonts.css")
+        print("SFX: local library available; no audio was mixed")
 
         print("\n📁 Output files created:")
         print("   - story.js (animation script)")
-        print("   - contact.png (thumbnail preview)")
-        print("   - final.mp4 (ready to share)")
+        print("   No contact sheet or final.mp4 was rendered.")
 
         print("\n🎬 Next steps:")
         print("   1. Review story.js for accuracy")
         print("   2. Adjust timing if needed")
-        print("   3. Run: python scripts/render.py WORK --style " + style)
-        print("   4. Find final.mp4 in your project folder")
+        print("   3. Render with a separately configured renderer, then mix SFX and inspect the real output.")
 
 
 def main():

@@ -56,12 +56,12 @@ function updateSFXStatus(sfx, active) {
 
 document.addEventListener('DOMContentLoaded', () => {
     log('AI Video Editor Server initialized', 'success');
-    log('SFX engine loaded - 76 pre-recorded sounds available', 'success');
+    log('Style preview effects engine loaded; final SFX mixing uses the local SFX/ library', 'success');
     log('Audio effects pipeline ready', 'success');
 
     // Fetch server info
     fetchVideoInfo().catch(() => {
-        log('Server is ready for video generation', 'info');
+        log('Preview server is ready; no final video has been rendered', 'info');
     });
 
     // Generate form handler
@@ -131,27 +131,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 async function generateVideo(topic, style, duration, aspect) {
-    log('Starting video generation process...', 'info');
-
-    // Create project directory
-    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-    const projectName = `video_${topic.replace(/[^a-z0-9]/gi, '_')}_${timestamp}`;
-
-    try {
-        const response = await fetch('/api/generate', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ topic, style, duration, aspect, project: projectName })
-        });
-
-        if (response.ok) {
-            log('Video generation complete!', 'success');
-        } else {
-            throw new Error('Server returned error');
-        }
-    } catch (e) {
-        log('Generation in progress... Check server logs', 'info');
-    }
+    log('The browser dashboard is a preview UI. It does not create a final video.', 'warning');
 }
 
 // Keyboard shortcuts

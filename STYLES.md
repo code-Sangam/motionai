@@ -156,8 +156,7 @@ var EDIT = {
   },
   
   score(k) {
-    // Play sound effects at specific times
-    // k.play('slam', 1.0, { gain: 0.8 });
+    // Leave silent when recorded local SFX will be mixed with ffmpeg.
   }
 };
 

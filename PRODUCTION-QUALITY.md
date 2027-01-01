@@ -1,52 +1,38 @@
-# Professional Video Production Standard (`motionai`)
+# Production Quality Standard (`motionai`)
 
-Use this standard alongside the existing question flow (`Input -> Duration/Aspect -> Style -> Tone -> Build -> Render -> Inspect`) and selected style engine. **Do not replace the style engines or existing workflow.**
+Use this standard with the selected style engine and a configured frame renderer. The bundled Python utilities do not create a complete video by themselves.
 
-## 1. Inspect the ENTIRE Skill, Reference Videos & `ffmpeg` First
-- **Never rely on a single folder or file.** Inspect ALL folders (`BG/`, `SFX/`, `styles/`, `fonts/`, `engine/`, `references/`, `references/Referances_video/`, `scripts/`, `workflows/`, `server/`) and every reference video inside `references/Referances_video/` before planning:
-  ```bash
-  python scripts/setup_env.py
-  python scripts/inspect_references.py
-  ```
-- Read `references/REFERENCE-VIDEO-ANALYSIS.md` and visually inspect the generated contact sheets for every video in `references/Referances_video/`.
-- Ensure **`ffmpeg`** and **`ffprobe`** are installed and use them for `BG/` compositing, 60 FPS video encoding, real `SFX/` audio mixing (`scripts/mix_sfx_ffmpeg.py`), loudness normalization (`-14 LUFS`), and QC (`scripts/inspect_video.py`).
+## Inspect references
 
-## 2. Research & Story
-- For topic-only requests, research the subject on the live web using reliable, primary sources. Never present placeholder/sample script data as real facts.
-- Build a tight beat sheet with **one shared `TL` / `CUTS` / `SPANS` timeline** driving BOTH animation and `sfx-cues.json`.
-- Keep **NO voiceover** by default for script/topic/motion-graphics videos (preserve original voice only when the user supplies raw footage).
+Run `python scripts/setup_env.py` and `python scripts/inspect_references.py`. Review every contact sheet generated under `qc_report/references/` for clips in both `references/faceless-editing-videos/` and `references/faced-reference-videos/`. Read `references/REFERENCE-VIDEO-ANALYSIS.md` and compare the visual pacing, framing, typography, and graphic density to the user's requested format.
 
-## 3. Mandatory `BG/` Background
-- Every no-voiceover motion graphics video **MUST** use a background image from `BG/` (catalogued in `BG/BG-CATALOG.md`).
-- Rotate/scale/crop cleanly with `ffmpeg` or Canvas — **never stretch** a portrait background into landscape, and never fall back to a lazy flat `#000`/`#fff` rectangle.
-- Add subtle ambient drift/parallax and anti-banding film grain (`noise=alls=3:allf=t+u`) so gradients stay silky smooth.
+## Story and sources
 
-## 4. Internet Images & Logos (Non-Watermarked + Pre-Filtered)
-Follow `references/image-pipeline.md`:
-- Fetch clear, high-resolution, **non-watermarked** photos, screenshots, or official logos from reliable web sources. Reject any watermarked stock preview — never erase watermarks.
-- **Before placing ANY image in the video, filter it** (remove background, remove unnecessary objects/clutter, trim empty borders, soften jagged edges) using `scripts/filter_image.py`.
-- Stage every cleaned PNG with **premium SaaS placement**: soft contact shadow, optional glass card frame, proportional aspect ratio, 2.5D entrance, subtle parallax hold.
-- Log every external asset URL, license note, and timestamp in `assets-sources.md`.
+- Topic-only videos need live research with reliable sources. Do not use sample values or scaffold copy as facts.
+- For local raw footage with speech, use `scripts/transcribe_tinyasr.py` after TinyASR is installed, then manually review transcript text and word timestamps before editing.
+- Keep animation and SFX cues on one timeline and make each frame deterministic from its time value.
+- Keep generated voiceover off by default. Preserve original source speech when the user supplies footage and requests an edit.
 
-## 5. Premium SaaS Motion, Camera Angles & 60 FPS
-Follow `references/premium-saas-motion.md`:
-- Render at **`60 FPS`** by default for fluid, animated motion graphics (no choppy low-FPS slideshows).
-- Use real camera choreography: slow dolly push-ins, zoom-through morphs, whip-pans with motion blur, 2.5D perspective card tilts (`drawYaw`), multi-layer parallax, and tracked focus zooms.
-- Use SaaS easing (`easeSaaS`, `easeOutQuint`, `easeInOutQuart`, damped `easeSpring`) — **zero linear slides, zero cheap PowerPoint fades, zero static dead frames**.
-- Keep typography restrained: **2–3 complementary bundled font families per video, max 2 per scene**, high phone-size readability, consistent caption/UI face.
+## Backgrounds and images
 
-## 6. Real Sound Effects from `SFX/` ONLY (No Synthesis, No Spam)
-- Inspect `SFX/SFX-INDEX.md` and query `SFX/SFX-CATALOG.json` (`python scripts/query_sfx.py --pro-only`) BEFORE picking sounds.
-- **MUST use real audio files from `SFX/`** mixed with `ffmpeg` (`scripts/mix_sfx_ffmpeg.py`). Do NOT use `k.play()` oscillators as the primary SFX track.
-- **Avoid `SFX/Anime & Memes/`** in professional/SaaS/business/tech videos.
-- Sync every transient to the exact visual event (`±1 frame` at 60 FPS), max 2 simultaneous SFX, trim tails, apply short fades, leave quiet space, normalize to **`-14 LUFS`** / **`<= -1.0 dBTP`**.
+- Use a suitable image from `BG/` and preserve its aspect ratio.
+- `scripts/filter_image.py` supports background removal, color-key removal, transparent margin trimming, padding, and resizing. It does not remove arbitrary objects; crop or retouch clutter separately and inspect the output.
+- Reject watermarked assets. Record external asset sources and usage notes.
 
-## 7. Mandatory Post-Render Inspection & Fix Loop
-Follow `references/qc-checklist.md`:
-- After rendering `final.mp4`, run:
-  ```bash
-  python scripts/inspect_video.py final.mp4 --cues sfx-cues.json --out qc_report
-  ```
-- Open and visually inspect `qc_report/inspect_contact.png` plus `qc_report/inspect_summary.json`.
-- If ANY bug, spelling error, flat/cheap edit, white halo on a filtered image, bad crop, low FPS, black/frozen frame, loudness issue, clipping, or misplaced/unnecessary SFX appears — **fix the source, re-render at 60 FPS, and re-inspect before delivering**.
-- Deliver ONLY files actually created and verified.
+## Motion and typography
+
+Follow `references/premium-saas-motion.md` and the selected style's `style.md`. Use readable type, safe margins, motivated transitions, and a restrained set of font families. Render at 60 FPS when the configured renderer supports it; do not claim a frame rate without checking the output.
+
+## Audio
+
+Search the `curated-premium` tier first, audition appropriate real local files from `SFX/`, and create `sfx-cues.json`. If no suitable cue exists, search `saas-ui`, `pro-motion`, then `cinematic-pro`. A tier is a curation label and does not grant a license. `scripts/mix_sfx_ffmpeg.py` checks cue overlap and confines files to the bundled SFX folder. Use `--preserve-video-audio` when the source video's audio should remain. Listen to the resulting mix and check loudness and true peak with the inspector.
+
+## Post-render review
+
+Only run QC after a real render exists:
+
+```bash
+python scripts/inspect_video.py final.mp4 --cues sfx-cues.json --out qc_report
+```
+
+Review `qc_report/inspect_contact.png` and `inspect_summary.json`, then fix the actual source of any issue and inspect the new render. The automated report cannot replace visual and listening review.

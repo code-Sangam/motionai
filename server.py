@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Local Video Server with Audio Support
-Serves the video player with SFX integration for localhost preview
+Local style-demo preview server
+Serves the bundled style player for localhost preview; it does not render final video
 Usage: python server.py [PORT] [STYLE] [TOPIC]
 """
 
@@ -149,7 +149,7 @@ class VideoServerHandler(http.server.SimpleHTTPRequestHandler):
 
 
 class VideoServer:
-    """Video server with auto-generation capabilities"""
+    """Local preview server; project generation and rendering are not bundled."""
 
     def __init__(self, port=8080, style="creator-motion-graphics"):
         self.port = port
@@ -159,29 +159,8 @@ class VideoServer:
         self.website_root = None
 
     def generate_script(self, topic, duration, style):
-        """Generate video script based on topic using web search"""
-        print(f"🔍 Researching topic: {topic}")
-
-        # Use serpapi or duckduckgo to search for content
-        # For now, generate a structured script based on topic
-        script_beats = self._generate_script_content(topic, duration)
-        return script_beats
-
-    def _generate_script_content(self, topic, duration):
-        """Generate structured script content"""
-        beat_count = max(3, int(duration / 5))
-        beat_duration = duration / beat_count
-
-        beats = []
-        for i in range(beat_count):
-            beats.append({
-                "time": round(i * beat_duration, 2),
-                "text": f"Beat {i+1}: {topic} insight {i+1}",
-                "transition": "fade" if i < beat_count - 1 else "solid",
-                "sfx": ["slam", "pop", "whoosh", "boom"][i % 4]
-            })
-
-        return beats
+        """Live research/script generation is not implemented by this server."""
+        raise NotImplementedError("Supply reviewed script text; this server does not research topics.")
 
     def confirm_video_settings(self, topic, style, duration, aspect_ratio="16:9"):
         """Confirm video settings with user"""
@@ -227,91 +206,17 @@ def main():
     parser.add_argument('--duration', type=int, default=20, help='Video duration in seconds')
     parser.add_argument('--aspect', default='16:9', help='Video aspect ratio')
     parser.add_argument('--output', type=str, help='Output directory')
-    parser.add_argument('--generate', action='store_true', help='Auto-generate video')
+    parser.add_argument('--generate', action='store_true', help='Unavailable: this server does not generate or render videos')
 
     args = parser.parse_args()
 
     server = VideoServer(port=args.port, style=args.style)
 
     if args.generate:
-        # Full auto-generate flow
-        topic = args.topic or "How to maximize your productivity"
-        duration = args.duration or 30
+        print("--generate is unavailable: this server only serves an existing project for preview.")
+        print("It does not research topics or render a final MP4.")
+        return
 
-        if not args.output:
-            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-            args.output = f"./video_{topic.replace(' ', '_')}_{timestamp}"
-
-        # Create output directory
-        output_path = Path(args.output)
-        output_path.mkdir(parents=True, exist_ok=True)
-
-        # Copy skill files
-        for src in ["styles", "fonts", "SFX", "engine"]:
-            src_dir = SKILL_DIR / src
-            dst_dir = output_path / src
-            if src_dir.exists():
-                if dst_dir.exists():
-                    import shutil
-                    shutil.rmtree(dst_dir)
-                shutil.copytree(src_dir, dst_dir)
-
-        # Generate story.js
-        script_beats = server.generate_script(topic, duration, args.style)
-        story_js = f'''// Auto-generated story.js
-// Topic: {topic}
-// Duration: {duration}s
-// Generated: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
-
-var EDIT = {{
-  D: {duration},
-  SPANS: {json.dumps([[b["time"], b["time"] + 8] for b in script_beats])},
-
-  draw(ctx, t) {{
-    ctx.fillStyle = '#09090a';
-    ctx.fillRect(0, 0, 1280, 720);
-
-    ctx.fillStyle = '#f4f1ea';
-    ctx.font = '60px "Anton", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('{topic}', 640, 380);
-  }},
-
-  score(k) {{
-    // Sound effects for each beat
-    const beats = {json.dumps(script_beats)};
-    beats.forEach((beat, i) => {{
-      k.play('{args.style}'.replace('-motion-graphics', ''), beat.time, {{ gain: 0.7, pan: i / beats.length * 2 - 1 }});
-    }});
-  }}
-}};
-'''
-        with open(output_path / "story.js", 'w') as f:
-            f.write(story_js)
-
-        print(f"\n✅ Generated video project in: {output_path}")
-
-        # Create server wrapper
-        server_script = f'''#!/usr/bin/env python3
-# Auto-generated server script
-from server import VideoServer, VideoServerHandler
-import os
-from pathlib import Path
-
-SKILL_DIR = Path(__file__).parent
-output_dir = Path("{output_path}")
-
-if __name__ == "__main__":
-    os.chdir(output_dir)
-    with __import__('socketserver').TCPServer(("", {args.port}), VideoServerHandler) as httpd:
-        print(f"Server running at http://localhost:{args.port}")
-        httpd.serve_forever()
-'''
-        with open(output_path / "serve.py", 'w') as f:
-            f.write(server_script)
-
-        # Start server
-        server.start_local_server(output_path, args.port)
     else:
         # Just serve
         if args.output:

@@ -152,12 +152,16 @@ class SkillChecker:
             p = self.skill_dir / "references" / r
             self.log("motionai", "PASS" if p.exists() else "WARN", f"references/{r}: {'present' if p.exists() else 'missing'}")
 
-        ref_vid_dir = self.skill_dir / "references" / "Referances_video"
-        if ref_vid_dir.exists():
-            ref_vids = [p for p in ref_vid_dir.rglob("*") if p.is_file() and p.suffix.lower() in (".mp4", ".mov", ".mkv", ".webm", ".m4v")]
-            self.log("motionai", "PASS" if ref_vids else "WARN", f"references/Referances_video/: {len(ref_vids)} reference video(s)")
-        else:
-            self.log("motionai", "WARN", "references/Referances_video/ missing")
+        ref_dirs = [
+            self.skill_dir / "references" / "faceless-editing-videos",
+            self.skill_dir / "references" / "faced-reference-videos",
+        ]
+        ref_vids = [
+            p for folder in ref_dirs if folder.exists()
+            for p in folder.rglob("*")
+            if p.is_file() and p.suffix.lower() in (".mp4", ".mov", ".mkv", ".webm", ".m4v")
+        ]
+        self.log("motionai", "PASS" if ref_vids else "WARN", f"faceless/faced reference folders: {len(ref_vids)} reference video(s)")
 
         req_scripts = ["setup_env.py", "inspect_references.py", "query_sfx.py", "mix_sfx_ffmpeg.py", "filter_image.py", "inspect_video.py"]
         for s in req_scripts:

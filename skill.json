@@ -1,9 +1,9 @@
 {
   "name": "motionai",
   "displayName": "motionai — Professional Motion Graphics AI Skill",
-  "description": "Generate professional 60 FPS SaaS-grade motion graphics from any topic, script, or raw video. Contains 7 styles, 14 bundled font families, BG/ backgrounds, references, organized real SFX library, and ffmpeg mixing/QC scripts.",
-  "version": "2.0.0",
-  "trigger": "motionai",
+  "description": "Author 60 FPS motion graphics edits guided by faceless and presenter-led references, TinyASR transcripts, premium local SFX, and ffmpeg QC tools.",
+  "version": "2.2.0",
+  "trigger": ["/motionai", "@motionai", "motionai"],
   "defaults": {
     "fps": 60,
     "voiceoverInMotionGraphicsMode": false,
@@ -15,7 +15,8 @@
     "truePeakDbtp": -1.0,
     "requireFullSkillInspection": true,
     "requireReferenceVideoInspection": true,
-    "referenceVideoFolder": "references/Referances_video",
+    "referenceVideoFolder": "references/faceless-editing-videos",
+    "additionalReferenceVideoFolders": ["references/faced-reference-videos"],
     "referenceAnalysisDoc": "references/REFERENCE-VIDEO-ANALYSIS.md",
     "requirePostRenderInspection": true,
     "requireImageBgRemoval": true,
@@ -25,12 +26,14 @@
   },
   "dependencies": {
     "system": ["ffmpeg", "ffprobe"],
-    "python": ["pillow", "numpy", "requests", "playwright", "rembg", "onnxruntime"],
+    "python": ["pillow", "numpy", "requests"],
+    "pythonOptional": ["playwright", "rembg", "onnxruntime", "tinyasr CLI (Python 3.12+; install separately)"],
     "setupScript": "scripts/setup_env.py"
   },
   "scripts": {
     "setupEnv": "scripts/setup_env.py",
     "inspectReferences": "scripts/inspect_references.py",
+    "transcribeTinyasr": "scripts/transcribe_tinyasr.py",
     "querySfx": "scripts/query_sfx.py",
     "mixSfxFfmpeg": "scripts/mix_sfx_ffmpeg.py",
     "filterImage": "scripts/filter_image.py",

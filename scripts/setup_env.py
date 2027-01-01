@@ -87,6 +87,12 @@ def main():
             print(f"  [OPT]  {pkg}")
             missing_opt.append(pkg)
 
+    tinyasr = check_cmd("tinyasr")
+    if tinyasr:
+        print("\n  [OK]   TinyASR CLI (local speech transcription)")
+    else:
+        print("\n  [OPT]  TinyASR CLI (install with: uv tool install --python 3.12 --no-build tinyasr)")
+
     if args.install_python:
         to_install = missing_req + missing_opt
         if to_install:

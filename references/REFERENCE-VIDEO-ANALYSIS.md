@@ -1,16 +1,81 @@
-# Reference Video Analysis (`references/Referances_video/`)
+# Faceless Editing Reference Video Analysis (`references/faceless-editing-videos/`)
 
-Every AI running **`motionai`** MUST inspect both:
-1. **ALL folders in the entire skill** (`BG/`, `SFX/`, `styles/`, `fonts/`, `engine/`, `references/`, `references/Referances_video/`, `scripts/`, `workflows/`, `server/`) — never just one folder.
-2. **Every video inside `references/Referances_video/`** (re-run `python scripts/inspect_references.py` whenever new videos are added!).
+The reference library is split between `faceless-editing-videos/` (three clips without a visible presenter) and `faced-reference-videos/` (three presenter-led clips). Filenames may not describe the visuals accurately; inspect the frames before using a clip as a style reference. The machine-readable metadata and generated contact sheets are in `qc_report/references/` after running `python scripts/inspect_references.py`.
+
+Run `python scripts/inspect_references.py` when clips change, then review contact sheets for every video in both reference folders. The tool gathers metadata and sheets; visual interpretation is manual.
 
 ---
 
 ## Inspected Reference Video #1
 
-- **File:** `references/Referances_video/From Klickpin.com- Save Modern nail design inspiration that help you create a beautiful result without overspending for your next Pinterest save-p.mp4`
+- **File:** `references/faceless-editing-videos/video3.mp4`
 - **Specs:** `17.89s` | `720×1280` (9:16 portrait) | `29.97 fps` (30000/1001, H.264) | `AAC 44.1 kHz stereo` | `1.26 MB` | `589 kbps`
 - **Visual Type:** Clean editorial / educational SaaS motion graphics (light grid aesthetic — NOT actually nail design; filename is from the downloader).
+
+## Faceless Editing Reference #2 — Kinetic Creator Explainer
+
+- **File:** `references/faceless-editing-videos/video1.mp4`
+- **Specs:** `17.87s` | `720×1280` (9:16 portrait) | `25 fps` | H.264 | AAC `44.1 kHz` stereo | `1.23 MB`.
+- **Filename note:** The filename suggests nail-design content, but the contact sheet shows a creator-growth explainer: a light bulb, faceless suit figure, money case, value card, keyboard and social profile imagery.
+- **Visual approach:** Alternates warm white layouts and near-black scenes. Large short phrases carry the story; red highlights mark key words. Conceptual cutouts and simple UI/profile cards illustrate abstract ideas without a presenter.
+- **Motion and pacing:** Repeated text-led cuts, scale changes, blurred transitions and object reveals. Visuals are bold and high contrast, with a fast, social-video rhythm.
+- **Useful for:** Faceless business, creator-economy and growth explainers. Keep the text concise and use one clear visual metaphor per beat.
+- **Watch-outs:** Some frames crop or blur text and graphics during transitions. Preserve safe margins and let key copy settle before the next cut.
+
+## Faceless Editing Reference #3 — Editorial Cooking Explainer
+
+- **File:** `references/faceless-editing-videos/video2.mp4`
+- **Specs:** `15.28s` | `714×1260` (near 9:16 portrait) | `60 fps` | H.264 | AAC `44.1 kHz` stereo | `1.77 MB`.
+- **Filename note:** The visible content is a cooking metaphor/explainer, with pans, clocks, salt shakers, plated food and ingredient pots.
+- **Visual approach:** Uses close object cutouts and staged kitchen still-life imagery with large editorial typography. White textured scenes alternate with deep green and black sections; teal and black type provide contrast.
+- **Motion and pacing:** Words enter in short phrases, object groupings move or scale between scenes, and occasional dark frames provide a strong visual reset. The overall tempo is measured compared with the creator-growth reference.
+- **Useful for:** Calm educational storytelling, recipe/process explainers and videos built around a recurring physical metaphor. Keep the object imagery tied to the sentence being shown.
+- **Watch-outs:** The `714×1260` frame is slightly narrower than standard 9:16. Reframe deliberately instead of stretching it, and check contrast when type crosses textured backgrounds.
+
+## Faceless Editing Takeaways Across the First Three References
+
+| Decision | Reference pattern | Apply it this way |
+|---|---|---|
+| Story without a presenter | Text, props, diagrams and screen cards carry the explanation | Give each beat one visual subject and one short line of copy |
+| Visual variety | Alternate close cutouts, typography-only frames, simple charts/cards and full-background scenes | Change composition when the idea changes; avoid random decoration |
+| Readability | Large, high-contrast type with selective accent color | Keep text inside safe margins and hold it long enough to read |
+| Scene rhythm | Short text-led beats with occasional quieter reset frames | Vary shot scale and density while keeping transitions motivated |
+| Asset treatment | Isolated objects and clean illustrative imagery | Preserve aspect ratio, inspect edges, and avoid stretching portrait sources |
+
+These clips are references for pacing and visual language, not factual sources. Verify any claims independently and do not copy their exact wording, graphics, or edit sequence.
+
+## Presenter-Led Reference #4 — Product UI with Talking Head
+
+- **File:** `references/faced-reference-videos/video1.mp4`
+- **Specs:** `40.03s` | `720×1280` | `30 fps` | H.264 | AAC `44.1 kHz` stereo | `3.76 MB`.
+- **Visible structure:** Presenter-led tutorial with repeated screen/UI examples, short caption phrases, and occasional full-screen graphic beats. The source title may not match the visible topic.
+- **Useful patterns:** Keep the speaker in a stable lower frame while a single product screen or card occupies the upper area. Use full-screen typography briefly to mark a new point, then return to the speaker.
+- **Watch-outs:** UI text becomes small in a vertical frame; crop to the relevant control and avoid showing a full dense interface.
+
+## Presenter-Led Reference #5 — Purple Kinetic Type
+
+- **File:** `references/faced-reference-videos/video2.mp4`
+- **Specs:** `45.14s` | `720×1280` | `23.976 fps` | H.264 | AAC `44.1 kHz` stereo | `4.66 MB`.
+- **Visible structure:** Presenter on a saturated purple set, with oversized condensed headline text behind him. It alternates with light lavender infographic cards and numbered points.
+- **Useful patterns:** Tie a large background word to the current spoken idea, then use a light card for the list or explanation. Keep the presenter and captions readable against the bold backdrop.
+- **Watch-outs:** The dense background lettering can compete with the speaker. Keep foreground text short and preserve clear contrast.
+
+## Presenter-Led Reference #6 — Minimal Dark Explainer
+
+- **File:** `references/faced-reference-videos/video3.mp4`
+- **Specs:** `45.03s` | `720×1280` | `25 fps` | H.264 | AAC `44.1 kHz` stereo | `2.20 MB`.
+- **Visible structure:** Presenter against a dark teal background with restrained lower-center captions. Simple white diagrams and labels interrupt the talking-head footage for explanation.
+- **Useful patterns:** Keep the speaker framing consistent, use a quiet background, and reserve graphic inserts for concepts that benefit from a diagram.
+- **Watch-outs:** Captions sit close to the lower torso and can become hard to read on dark clothing; use a small contrast panel or reposition them when needed.
+
+## Choosing Between the Two Reference Groups
+
+| Edit goal | Start with | Main pattern |
+|---|---|---|
+| Fully faceless short-form explainer | `faceless-editing-videos/` | Object metaphors, motion graphics, screen cards, and text-led beats |
+| Presenter-led tutorial or commentary | `faced-reference-videos/` | Stable speaker framing with UI, kinetic type, or simple diagrams |
+
+The folders are style references only. Select the group that matches the user's requested format, and do not treat any source clip's claims as verified facts.
 
 ### Scene-by-Scene Breakdown (What Makes It Work)
 

@@ -104,15 +104,17 @@ def main():
         if lufs_matches:
             lufs = float(lufs_matches[-1])
             audio_info["integrated_lufs"] = lufs
-            if lufs < -20.0:
-                warnings.append(f"Audio is quiet ({lufs:.1f} LUFS; target around -14 LUFS).")
-            elif lufs > -11.0:
-                warnings.append(f"Audio is loud ({lufs:.1f} LUFS; target around -14 LUFS).")
+            if not -15.5 <= lufs <= -12.5:
+                issues.append(f"Integrated loudness is {lufs:.1f} LUFS; expected -14 LUFS ±1.5 LU.")
+        else:
+            issues.append("Could not measure integrated loudness from the audio stream.")
         if peak_matches:
             peak = float(peak_matches[-1])
-            audio_info["true_peak_dbfs"] = peak
-            if peak > -0.5:
+            audio_info["true_peak_dbtp"] = peak
+            if peak > -1.0:
                 issues.append(f"Audio peak near/at clipping ({peak:.1f} dBFS; target <= -1.0 dBTP).")
+        else:
+            issues.append("Could not measure audio true peak.")
 
     # 3. Black frame & freeze detection
     bf = run([
@@ -155,7 +157,26 @@ def main():
         meme_cues = [c["path"] for c in cues if "anime & memes" in str(c.get("path", "")).lower()]
         if meme_cues:
             issues.append(f"Cue sheet contains Meme/Anime SFX: {meme_cues}")
-        cue_audit = {"total_cues": len(cues), "meme_cues": len(meme_cues)}
+        sfx_root = (Path(__file__).resolve().parent.parent / "SFX").resolve()
+        missing_or_outside = []
+        for cue in cues:
+            raw = str(cue.get("path", ""))
+            candidates = [Path(raw), Path(args.cues).resolve().parent / raw, sfx_root / raw]
+            found = False
+            for candidate in candidates:
+                try:
+                    resolved = candidate.resolve(strict=True)
+                    resolved.relative_to(sfx_root)
+                except (FileNotFoundError, OSError, ValueError):
+                    continue
+                if resolved.is_file():
+                    found = True
+                    break
+            if not found:
+                missing_or_outside.append(raw)
+        if missing_or_outside:
+            issues.append(f"Cue paths missing or outside SFX/: {missing_or_outside}")
+        cue_audit = {"total_cues": len(cues), "meme_cues": len(meme_cues), "missing_or_outside_sfx": missing_or_outside}
 
     summary = {
         "video": str(video),
@@ -182,7 +203,7 @@ def main():
     print(f"  File:       {video.name}")
     print(f"  Duration:   {summary['duration_sec']}s | {summary['resolution']} @ {summary['fps']} fps ({vcodec})")
     if audio_info.get("present"):
-        print(f"  Audio:      {audio_info.get('codec')} {audio_info.get('sample_rate')}Hz | LUFS: {audio_info.get('integrated_lufs')} | Peak: {audio_info.get('true_peak_dbfs')} dBFS")
+        print(f"  Audio:      {audio_info.get('codec')} {audio_info.get('sample_rate')}Hz | LUFS: {audio_info.get('integrated_lufs')} | True peak: {audio_info.get('true_peak_dbtp')} dBTP")
     else:
         print("  Audio:      MISSING!")
     print(f"  Contact:    {contact_path}")

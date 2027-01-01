@@ -1,6 +1,6 @@
 # Internet Image & Logo Pipeline (Clean, Non-Watermarked, Filtered)
 
-Whenever a video benefits from real product photos, official logos, icons, screenshots, or visual cutouts, follow this strict pipeline. **Never place raw unedited backgrounds, ugly white boxes, or watermarked stock images directly into a video.**
+Whenever a video benefits from real product photos, official logos, icons, screenshots, or visual cutouts, follow this pipeline. **Never place watermarked stock images directly into a video.**
 
 ## 1. Sourcing Rules (Internet Search)
 
@@ -14,13 +14,13 @@ Whenever a video benefits from real product photos, official logos, icons, scree
    - **Never** attempt to erase/remove a watermark — skip the image and find a legitimately clean source instead.
 3. Save all downloaded assets inside the video project folder (`assets/raw/`) and record source URL, license/usage note, and scene/timestamp in `assets-sources.md`.
 
-## 2. Mandatory Pre-Placement Filtering (Background & Clutter Removal)
+## 2. Pre-Placement Filtering (Background Removal and Framing)
 
 Before placing ANY fetched image or logo into the video, **clean and filter it**:
 
-1. **Remove solid/cluttered background** so the object/logo floats cleanly over the `BG/` image and SaaS cards (transparent PNG with crisp alpha edge — no ugly white rectangle!).
-2. **Remove unnecessary objects/distractions**: crop tightly to the subject (`alpha bbox trim`), clean stray edge halos/fringing, ensure neutral color grading so it harmonizes with the scene's `BG/`.
-3. **Run the bundled helper script**:
+1. Remove a background when that suits the asset. The helper can use `rembg` or an edge-connected color removal fallback.
+2. Trim transparent margins and resize proportionally. The script does not identify or remove arbitrary clutter or stray objects; crop or retouch those separately.
+3. Run the bundled helper script:
    ```bash
    # Auto-remove background (uses rembg if installed, falls back to smart solid-color chroma/edge removal) + trim + soft anti-aliased edge
    python scripts/filter_image.py assets/raw/product.jpg assets/clean/product.png --trim --max-size 1200
@@ -28,7 +28,7 @@ Before placing ANY fetched image or logo into the video, **clean and filter it**
    # Force clean white/black background knockout for logos/icons
    python scripts/filter_image.py assets/raw/logo.png assets/clean/logo.png --mode bg-color --tolerance 28 --trim --pad 16
    ```
-4. **Visually inspect** every cleaned PNG in `assets/clean/` before rendering the final video:
+4. Visually inspect every cleaned PNG in `assets/clean/` before rendering:
    - Check edges are smooth (no jagged white/black halo).
    - Check nothing important from the logo/subject got erased.
    - Check transparency works on both light and dark `BG/` surfaces.

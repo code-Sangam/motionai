@@ -41,6 +41,7 @@ SKILL_ROOT = Path(__file__).resolve().parent.parent
 
 def resolve_sfx_path(raw: str, base_dir: Path) -> Path:
     p = Path(raw)
+    sfx_root = (SKILL_ROOT / "SFX").resolve()
     candidates = [
         p,
         base_dir / p,
@@ -48,30 +49,53 @@ def resolve_sfx_path(raw: str, base_dir: Path) -> Path:
         SKILL_ROOT / "SFX" / p,
     ]
     for c in candidates:
-        if c.exists() and c.is_file():
-            return c.resolve()
-    raise FileNotFoundError(f"SFX file not found: {raw}")
+        try:
+            resolved = c.resolve(strict=True)
+            resolved.relative_to(sfx_root)
+        except (FileNotFoundError, OSError, ValueError):
+            continue
+        if resolved.is_file():
+            return resolved
+    raise FileNotFoundError(f"SFX file not found inside the skill SFX/ folder: {raw}")
 
 
-def validate_cues(cues: list[dict], duration: float, allow_meme: bool = False):
+def probe_duration(path: Path) -> float:
+    if not shutil.which("ffprobe"):
+        raise RuntimeError("ffprobe is required to validate SFX cue durations")
+    result = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(path)],
+        capture_output=True, text=True,
+    )
+    if result.returncode != 0:
+        raise ValueError(f"Could not inspect SFX duration for {path}: {result.stderr.strip()}")
+    return float(result.stdout.strip())
+
+
+def validate_cues(cues: list[dict], duration: float, resolved: list[Path], allow_meme: bool = False):
     warnings = []
-    # Check simultaneous active events (rough onset clustering within 0.18s)
-    times = sorted(float(c.get("time", 0)) for c in cues)
-    for i in range(len(times)):
-        cluster = [t for t in times if 0 <= t - times[i] <= 0.18]
-        if len(cluster) > 2:
-            warnings.append(f"More than 2 SFX start near t={times[i]:.2f}s ({len(cluster)} cues)")
-            break
-
+    events = []
     for idx, c in enumerate(cues):
         t = float(c.get("time", 0))
         if t < 0 or t >= duration:
             raise ValueError(f"Cue #{idx} time {t}s is outside video duration 0..{duration}s")
+        source_duration = probe_duration(resolved[idx])
+        trim_start = max(0.0, float(c.get("trim_start", 0.0)))
+        trim_end = min(source_duration, float(c.get("trim_end", source_duration)))
+        active_duration = max(0.0, trim_end - trim_start)
+        if active_duration <= 0:
+            raise ValueError(f"Cue #{idx} has an empty or invalid trim range")
+        events.extend(((t, 1), (min(duration, t + active_duration), -1)))
         p_str = str(c.get("path", ""))
         if not allow_meme and "anime & memes" in p_str.lower():
             raise ValueError(
                 f"Cue #{idx} uses Anime & Memes SFX ({p_str}). Refusing for pro video unless --allow-meme is passed."
             )
+    active = 0
+    for t, delta in sorted(events, key=lambda item: (item[0], item[1])):
+        active += delta
+        if active > 2:
+            warnings.append(f"More than 2 SFX overlap around t={t:.2f}s ({active} active cues)")
+            break
     return warnings
 
 
@@ -80,14 +104,16 @@ def main():
     parser.add_argument("--cues", required=True, help="Path to JSON cue sheet")
     parser.add_argument("--duration", type=float, default=None, help="Override total duration (seconds)")
     parser.add_argument("--video", type=str, default=None, help="Optional silent video MP4 to mux audio into")
+    parser.add_argument("--preserve-video-audio", action="store_true", help="Mix the video's existing audio under the SFX")
+    parser.add_argument("--source-audio-gain", type=float, default=1.0, help="Gain for preserved video audio (default: 1.0)")
     parser.add_argument("--out", required=True, help="Output .wav or .mp4 file")
     parser.add_argument("--target-lufs", type=float, default=-14.0, help="Target integrated LUFS (default: -14)")
     parser.add_argument("--allow-meme", action="store_true", help="Allow Anime & Memes category")
     parser.add_argument("--dry-run", action="store_true", help="Print ffmpeg command without executing")
     args = parser.parse_args()
 
-    if not shutil.which("ffmpeg"):
-        print("ERROR: ffmpeg is not installed or not in PATH. Run: python scripts/setup_env.py", file=sys.stderr)
+    if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
+        print("ERROR: ffmpeg and ffprobe are required. Run: python scripts/setup_env.py", file=sys.stderr)
         sys.exit(1)
 
     cues_path = Path(args.cues).resolve()
@@ -103,7 +129,10 @@ def main():
         print("ERROR: cue sheet has no cues!", file=sys.stderr)
         sys.exit(1)
 
-    warnings = validate_cues(cues, duration, allow_meme=args.allow_meme)
+    resolved_paths = [resolve_sfx_path(cue["path"], cues_path.parent) for cue in cues]
+    if args.preserve_video_audio and not args.video:
+        parser.error("--preserve-video-audio requires --video")
+    warnings = validate_cues(cues, duration, resolved_paths, allow_meme=args.allow_meme)
     for w in warnings:
         print(f"  [WARN] {w}")
 
@@ -115,8 +144,7 @@ def main():
     filter_parts = ["[0:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[base]"]
     mix_inputs = ["[base]"]
 
-    for i, cue in enumerate(cues, start=1):
-        sfx_file = resolve_sfx_path(cue["path"], cues_path.parent)
+    for i, (cue, sfx_file) in enumerate(zip(cues, resolved_paths), start=1):
         cmd += ["-i", str(sfx_file)]
 
         t_start = max(0.0, float(cue.get("time", 0.0)))
@@ -127,22 +155,21 @@ def main():
         trim_e = cue.get("trim_end")
         fade_in = max(0.0, float(cue.get("fade_in", 0.008)))
         fade_out = max(0.0, float(cue.get("fade_out", 0.06)))
+        source_duration = probe_duration(sfx_file)
+        effective_start = float(trim_s or 0.0)
+        effective_end = min(source_duration, float(trim_e) if trim_e is not None else source_duration)
 
         chain = ["aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo"]
-        if trim_s is not None or trim_e is not None:
-            t_args = []
-            if trim_s is not None:
-                t_args.append(f"start={float(trim_s):.4f}")
-            if trim_e is not None:
-                t_args.append(f"end={float(trim_e):.4f}")
+        if trim_s is not None or trim_e is not None or fade_out > 0:
+            t_args = [f"start={effective_start:.4f}", f"end={effective_end:.4f}"]
             chain.append("atrim=" + ":".join(t_args))
             chain.append("asetpts=PTS-STARTPTS")
 
         # Gentle fade-in prevents digital clicks
         if fade_in > 0:
             chain.append(f"afade=t=in:st=0:d={fade_in:.4f}")
-        if fade_out > 0 and trim_e is not None:
-            dur_clip = max(0.05, float(trim_e) - float(trim_s or 0.0))
+        if fade_out > 0:
+            dur_clip = max(0.05, effective_end - effective_start)
             fo_start = max(0.0, dur_clip - fade_out)
             chain.append(f"afade=t=out:st={fo_start:.4f}:d={fade_out:.4f}")
 
@@ -157,6 +184,23 @@ def main():
         label = f"s{i}"
         filter_parts.append(f"[{i}:a]{','.join(chain)}[{label}]")
         mix_inputs.append(f"[{label}]")
+
+    if args.video and args.preserve_video_audio:
+        vid_path = Path(args.video).resolve()
+        if not vid_path.exists():
+            print(f"ERROR: Video file not found: {vid_path}", file=sys.stderr)
+            sys.exit(1)
+        probe = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(vid_path)],
+            capture_output=True, text=True,
+        )
+        if probe.returncode != 0 or "audio" not in probe.stdout.splitlines():
+            print("ERROR: --preserve-video-audio was requested but the video has no readable audio stream", file=sys.stderr)
+            sys.exit(1)
+        video_index = len(cues) + 1
+        cmd += ["-i", str(vid_path)]
+        filter_parts.append(f"[{video_index}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,volume={max(0.0, min(2.0, args.source_audio_gain)):.3f}[srcaudio]")
+        mix_inputs.append("[srcaudio]")
 
     # Mix without auto-attenuating (normalize=0), then protect peaks + loudnorm
     n_in = len(mix_inputs)
@@ -176,7 +220,7 @@ def main():
         if not vid_path.exists():
             print(f"ERROR: Video file not found: {vid_path}", file=sys.stderr)
             sys.exit(1)
-        vid_idx = len(cues) + 1
+        vid_idx = len(cues) + 1 if not args.preserve_video_audio else len(cues) + 1
         cmd += [
             "-i", str(vid_path),
             "-filter_complex", filter_complex,

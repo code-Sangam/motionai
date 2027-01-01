@@ -1,18 +1,12 @@
 #!/usr/bin/env python3
 """
-AI Video Editor - Automated Motion Graphics Pipeline with Full Feature Support
+Motionai story.js scaffold generator
 
-This script automates the entire process of:
-1. Internet research and script generation from topic
-2. Video length and aspect ratio confirmation
-3. Style selection based on content
-4. Graphics generation
-5. Sound effects integration
-6. Local server for preview with audio
+This tool creates a starter story.js from supplied script text. It does not research topics,
+transcribe footage, mix SFX, render video frames, or create a final MP4.
 
 Usage:
-    python auto-video-editor.py --topic "How to grow your email list" --duration 30
-    python auto-video-editor.py --video input.mp4 --category explainer
+    python auto-video-editor.py --script "Reviewed script text" --duration 30
     python auto-video-editor.py --interactive
 """
 
@@ -31,61 +25,20 @@ SKILL_DIR = Path(__file__).parent
 
 
 class InternetResearch:
-    """Handles web research and content generation"""
+    """Topic research is intentionally not simulated by this local script."""
 
     @staticmethod
     async def search_topic(topic: str) -> Dict:
-        """Search the internet for topic information"""
-        research = {
+        """Return an empty research record instead of inventing facts."""
+        return {
             "topic": topic,
             "key_points": [],
             "statistics": [],
             "examples": [],
             "best_practices": [],
-            "errors_to_avoid": []
+            "errors_to_avoid": [],
+            "research_required": True,
         }
-
-        # Simulated research (in production, use actual web search API)
-        topic_lower = topic.lower()
-
-        if "email" in topic_lower or "grow" in topic_lower or "list" in topic_lower:
-            research["key_points"] = [
-                "Email list building starts with a clear value proposition",
-                "Lead magnets should solve a specific problem immediately",
-                "Social media outreach yields 3x more subscribers than ads",
-                "Average open rates are 21.5% for relevant content",
-                "Segmentation increases conversion by 760%"
-            ]
-            research["statistics"] = [
-                "Email marketing ROI: $42 for every $1 spent",
-                "73% of consumers prefer email over other channels",
-                "List growth rate: 2-5% monthly is healthy"
-            ]
-            research["examples"] = [
-                "Free template or checklist",
-                "Mini-course or tutorial",
-                "Exclusive resource or guide"
-            ]
-        elif "marketing" in topic_lower or "growth" in topic_lower:
-            research["key_points"] = [
-                "Growth is about systems, not just tactics",
-                "Retention is 5x cheaper than acquisition",
-                "Product-market fit is the foundation of all growth",
-                "Referral programs drive 3x more conversions"
-            ]
-            research["statistics"] = [
-                "90% of companies struggle with customer retention",
-                "NPS companies grow 2.5x faster"
-            ]
-        else:
-            research["key_points"] = [
-                f"Understanding {topic} fundamentals",
-                f"Implementation strategies for {topic}",
-                f"Measuring success in {topic}",
-                f"Common mistakes to avoid in {topic}"
-            ]
-
-        return research
 
     @staticmethod
     async def generate_script_from_research(research: Dict, duration: int, style: str) -> Dict:
@@ -241,19 +194,10 @@ class VideoEditor:
 
         spans_str = json.dumps(beat_spans)
 
-        # Build sfx_calls for score function
-        sfx_calls = []
-        if beats:
-            for i, beat in enumerate(beats):
-                sfx = beat.get("sfx", "slam")
-                time = beat.get("time", i * 5)
-                gain = 0.7 if sfx in ["slam", "boom"] else 0.55
-                sfx_calls.append(f"k.play('{sfx}', {time}, {{ gain: {gain}, pan: {(i - len(beats)//2) / max(len(beats), 1) * 2:.2f} }});")
-
-        sfx_calls_str = "\n    ".join(sfx_calls) if sfx_calls else "k.play('slam', 1, { gain: 0.7 });"
-
         # Build timestamp
         timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        topic_literal = json.dumps(topic, ensure_ascii=False)
+        hook_literal = json.dumps(f"WHY {topic.upper()} IS CHANGING EVERYTHING", ensure_ascii=False)
 
         # Generate story.js using string concatenation to avoid f-string issues
         parts = []
@@ -277,7 +221,7 @@ var EDIT = {{
             hook_text = f"WHY {topic.upper()} IS CHANGING EVERYTHING"
             parts.append(f"""    const hookTime = 0.1;
     const hookDuration = 3.0;
-    const hookText = "{hook_text}";
+    const hookText = {hook_literal};
 
     if (t < hookTime + hookDuration) {{
       const hookProgress = Math.min(1, (t - hookTime) / hookDuration);
@@ -300,7 +244,7 @@ var EDIT = {{
       ctx.fillStyle = '#f4f1ea';
       ctx.font = '60px "Anton", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText("{topic}", 640, 360);
+      ctx.fillText({topic_literal}, 640, 360);
     }}
   }},
 """)
@@ -308,20 +252,14 @@ var EDIT = {{
             parts.append(f"""    ctx.fillStyle = '#f4f1ea';
     ctx.font = '60px "Anton", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText("{topic}", 640, 360);
+    ctx.fillText({topic_literal}, 640, 360);
   }},
 """)
 
         parts.append(f"""
   score(k) {{
-    // Music track
-    k.music(0.5, {story_duration - 2}, {{ bpm: 98, gain: 0.6 }});
-
-    // SFX sequence
-    {sfx_calls_str}
-
-    // Drone for ambience
-    k.drone(2, {story_duration - 2}, {{ gain: 0.3 }});
+    // Keep the scaffold silent. Add verified local SFX with
+    // scripts/mix_sfx_ffmpeg.py after a real render exists.
   }}
 }};
 
@@ -386,7 +324,7 @@ class InteractiveVideoEditor:
 
         # Question 1: Input type
         print("\n📹 Question 1: What's your input?")
-        print("  A) Script text (I'll search, research, and generate)")
+        print("  A) Supplied script text (starter scaffold only)")
         print("  B) Video file (I'll analyze it)")
 
         input_type = await self._get_input("Select (A/B): ", ["A", "B"], "A")
@@ -462,20 +400,17 @@ class InteractiveVideoEditor:
 
     async def process_interactive(self, script, topic, duration, aspect, category, style, strong_hook=False, run_check=False):
         """Full processing pipeline for interactive mode"""
+        if not script or script == "TRANSCRIPTION_PLACEHOLDER":
+            print("This tool only creates a story.js scaffold from supplied script text.")
+            print("It does not browse, transcribe footage, render frames, or create an MP4.")
+            print("Provide a researched script or transcript with --script, then render with a configured renderer.")
+            return
         print(f"\n🚀 Processing: {category} - {topic}")
 
         if strong_hook:
             print("   🔥 Strong Hook: ENABLED - Video will have scroll-stopping opening!")
 
-        # Step 1: Research topic if script not provided
-        if not script:
-            print("\n🔍 Researching topic...")
-            research = await self.research.search_topic(topic)
-            script_beats = await self.research.generate_script_from_research(
-                research, duration, style or "creator-motion-graphics"
-            )
-        else:
-            script_beats = {"Beats": [{"time": 0, "duration": duration, "text": script}], "Duration": duration}
+        script_beats = {"Beats": [{"time": 0, "duration": duration, "text": script}], "Duration": duration}
 
         # Step 2: Select style
         if not style or style == "":
@@ -554,7 +489,7 @@ class InteractiveVideoEditor:
         beats = script_beats.get("Beats", [])
 
         print("\n" + "="*60)
-        print("✅ VIDEO READY")
+        print("✅ STORY SCAFFOLD CREATED")
         print("="*60)
         print(f"\n   Topic: {topic}")
         print(f"   Style: {style}")
@@ -572,25 +507,32 @@ class InteractiveVideoEditor:
                 if subdir.is_dir():
                     sfx_count += len(list(subdir.glob("*")))
 
-        print(f"   SFX: {sfx_count} pre-recorded sounds + synthesized")
+        print(f"   SFX library available: {sfx_count} local files (not mixed by this scaffold generator)")
 
-        print("\n📁 Output files created:")
-        print("   - story.js (animation script with SFX)")
-        print("   - project/ (all assets)")
-        print("   - final.mp4 (ready to share)")
+        print("\n📁 Created:")
+        print("   - story.js (starter drawing scaffold; review and replace placeholder content)")
+        print("   - project folder structure")
+        print("   No final.mp4 or contact sheet was rendered.")
 
         print("\n🎬 Next steps:")
-        print("   1. Review story.js - SFX is already integrated!")
-        print("   2. Run: python auto-video-editor.py --render")
-        print("   3. Or start server: python server.py --port 8080")
+        print("   1. Review story.js and replace its starter content.")
+        print("   2. Use the configured browser renderer described in engine/ and WORKFLOW.md")
+        print("   3. Mix local SFX and run QC only after a real silent render exists")
 
         print("\n📡 Local Server:")
         print(f"   URL: http://localhost:8080")
-        print("   Audio: Fully enabled with all SFX")
+        print("   No final video or audio mix was rendered.")
         print("   Controls: Space(play/pause), M(mute), Click SFX to use")
 
     async def process_request(self, args):
         """Process command-line request"""
+        if args.input:
+            print("Raw-video editing and transcription are not implemented in this scaffold tool.")
+            print("Supply a transcript with --script to create a story.js starter.")
+            return
+        if not args.script:
+            print("Topic research is not performed by this tool. Supply researched copy with --script.")
+            return
         await self.process_interactive(
             args.script or "",
             args.topic,

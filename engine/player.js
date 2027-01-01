@@ -76,7 +76,7 @@
   window.DURATION = D; window.SPANS = SPANS; window.EDIT_SCORE = SCORE;
   window.drawAt = frame;
 
-  // ---------------- render hooks (used by scripts/render.py) ----------------
+  // ---------------- optional hooks for a separately configured frame renderer ----------------
   window.__renderFrame = async (t, jpegB64, quality) => {
     if (jpegB64) { el.src = 'data:image/jpeg;base64,' + jpegB64; await el.decode(); }
     frame(t);

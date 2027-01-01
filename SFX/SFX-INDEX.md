@@ -13,6 +13,8 @@ Total organized, deduplicated audio files: **6,061** (1859.3 MB)
 4. **Keep SFX sparse, premium, and perfectly synced** to visual events on the shared timeline (`TL` / `CUTS`). Never stack more than 2 prominent SFX at once.
 5. **NEVER pick from `Anime & Memes/`** for professional, SaaS, tech, explainer, or business videos.
 
+The `curated-premium` tier is a sound-selection label only. It does not establish ownership or grant commercial use. Check the applicable source license/permissions before publishing.
+
 ## Category Overview
 
 | Category | Files | Size (MB) | Primary Use Case | Safe for Pro SaaS? |

@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """
-inspect_references.py — Inspect the ENTIRE motionai skill folder inventory AND
-analyze every reference video inside references/Referances_video/.
+inspect_references.py — Inventory the motionai skill and probe reference videos.
 
-Generates contact sheets and metadata JSON for every video found in
-references/Referances_video/ so any AI can visually inspect them before building.
+Generates contact sheets and metadata JSON for videos in both reference folders.
+The output supports manual visual review; it does not classify or interpret clips.
 
 Usage:
     python scripts/inspect_references.py
@@ -19,7 +18,10 @@ import sys
 from pathlib import Path
 
 SKILL_ROOT = Path(__file__).resolve().parent.parent
-REF_VIDEO_DIR = SKILL_ROOT / "references" / "Referances_video"
+REF_VIDEO_DIRS = [
+    SKILL_ROOT / "references" / "faceless-editing-videos",
+    SKILL_ROOT / "references" / "faced-reference-videos",
+]
 VIDEO_EXTS = {".mp4", ".mov", ".mkv", ".webm", ".avi", ".m4v"}
 
 
@@ -96,11 +98,12 @@ def main():
     print(f"  Root files:        {len(inv['root_files'])} file(s)")
 
     out_dir = Path(args.out)
-    videos = (
-        sorted(p for p in REF_VIDEO_DIR.rglob("*") if p.is_file() and p.suffix.lower() in VIDEO_EXTS)
-        if REF_VIDEO_DIR.exists() else []
+    videos = sorted(
+        p for folder in REF_VIDEO_DIRS if folder.exists()
+        for p in folder.rglob("*") if p.is_file() and p.suffix.lower() in VIDEO_EXTS
     )
-    print(f"\n[REFERENCE VIDEOS in references/Referances_video/: {len(videos)}]")
+    folder_names = ", ".join(p.relative_to(SKILL_ROOT).as_posix() for p in REF_VIDEO_DIRS)
+    print(f"\n[REFERENCE VIDEOS in {folder_names}: {len(videos)}]")
 
     has_ffmpeg = bool(shutil.which("ffmpeg") and shutil.which("ffprobe"))
     if videos and not has_ffmpeg:

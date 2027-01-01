@@ -7,7 +7,7 @@ This document enforces the audio rules for all videos created with **`motionai`*
 ### 1. NO Voiceover in Motion Graphics / Script / Topic Mode
 - **Script input → NO voiceover** (clean visuals + real `SFX/` mix only).
 - **Topic input → NO voiceover** (clean visuals + real `SFX/` mix only).
-- **Raw video input → Original speaker voice preserved** + captions + subtle, balanced real `SFX/` cues ducked under speech.
+- **Raw video input → Preserve original audio** when the render includes speech, then mix subtle, balanced real `SFX/` cues under it.
 - Never generate TTS or fake narration unless the user explicitly asks for voiceover.
 
 ### 2. Real `SFX/` Files ONLY — NEVER Generate/Synthesize Primary SFX
@@ -23,7 +23,7 @@ This document enforces the audio rules for all videos created with **`motionai`*
    python scripts/query_sfx.py --pro-only --category "Ui Sound Effects" --limit 25
    python scripts/query_sfx.py --pro-only --recommended scene-transition --limit 20
    ```
-3. Prioritize `curated-premium`, `saas-ui`, `pro-motion`, and `cinematic-pro` tiers.
+3. Search `curated-premium` first; if no good match exists, search `saas-ui`, `pro-motion`, and `cinematic-pro` in that order. Audition finalists. These curation labels do not grant usage rights; check the file's license/permissions before publishing.
 4. **NEVER** pick from `SFX/Anime & Memes/` for professional, SaaS, tech, business, or explainer videos.
 
 ### 4. Sparse, Accurate Timeline Placement (No Spam, No Wrong Timing)
@@ -43,6 +43,8 @@ This document enforces the audio rules for all videos created with **`motionai`*
 ```bash
 python scripts/mix_sfx_ffmpeg.py --cues sfx-cues.json --duration 30 --video silent_60fps.mp4 --out final.mp4
 ```
+
+To preserve the audio stream already in a source video, pass `--preserve-video-audio` with `--video`. The mixer combines that stream and the selected SFX before loudness normalization; listen back to confirm speech remains clear.
 
 Example `sfx-cues.json`:
 ```json
