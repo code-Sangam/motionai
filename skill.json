@@ -1,8 +1,8 @@
 {
   "name": "motionai",
   "displayName": "motionai — Professional Motion Graphics AI Skill",
-  "description": "Generate professional 60 FPS SaaS-grade motion graphics from any topic, script, or raw video. Contains 7 styles, 14 bundled font families, BG/ backgrounds, references, organized real SFX library, and ffmpeg mixing/QC scripts.",
-  "version": "2.0.0",
+  "description": "Generate professional 60 FPS SaaS-grade motion graphics and edit video from any topic, script, or voiceover with Claude, Gemini, Antigravity etc.. Contains 7 styles, 14 bundled font families, BG/ backgrounds, references, organized real SFX library, and ffmpeg mixing/QC scripts.",
+  "version": "3.0.0",
   "trigger": "motionai",
   "defaults": {
     "fps": 60,
