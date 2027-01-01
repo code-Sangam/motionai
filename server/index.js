@@ -1,4 +1,4 @@
-// AI Video Editor Server Client Script
+// AI Video Editor Server
 
 const state = {
     audioEnabled: true,
