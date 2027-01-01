@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-IMAGE filter
+FILTER IMAGE
 filter_image.py — Clean and prepare downloaded images/logos before placing in video.
 
 Removes solid or photo backgrounds, trims empty margins, optionally adds clean padding,
